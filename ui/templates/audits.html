@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Audits</h2>
+<table>
+  <tr><th>ID</th><th>Entity</th><th>Case</th><th>Event</th><th>Details</th><th>Created</th></tr>
+  {% for a in items %}
+    <tr>
+      <td>{{a.id}}</td>
+      <td>{{a.entity}}</td>
+      <td>{{a.entity_id}}</td>
+      <td>{{a.event}}</td>
+      <td><pre style="white-space:pre-wrap">{{loads(a.details)}}</pre></td>
+      <td>{{a.created_at}}</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

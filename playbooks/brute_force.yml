@@ -1,0 +1,30 @@
+id: pb-bruteforce-001
+name: Brute Force Login Response
+triggers:
+  sources: ["splunk","generic"]
+  match:
+    rule_name: ["*brute*", "*failed_login*"]
+steps:
+  - enrich:
+      artifacts:
+        - type: "ip"
+          from: "payload.src_ip"
+  - decision:
+      when:
+        any:
+          - artifact.ip.rep == "malicious"
+          - payload.fail_count >= 5
+      then: block
+      else: observe
+  - actions:
+      block:
+        - action: "edr.isolate_host"
+          params: { host: "{{payload.host}}" }
+        - action: "slack.notify"
+          params: { text: "Host isolated for brute force activity." }
+      observe:
+        - action: "slack.notify"
+          params: { text: "Observed failed logins; monitoring continues." }
+post:
+  - action: "ticket.create"
+    params: { project: "SOC", summary: "Brute force triage {{id}}" }

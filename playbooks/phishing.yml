@@ -1,0 +1,32 @@
+id: pb-phishing-001
+name: Phishing Triage & Containment
+triggers:
+  sources: ["splunk","generic"]
+  match:
+    rule_name: ["*phishing*", "*suspicious_email*"]
+steps:
+  - enrich:
+      artifacts:
+        - type: "ip"
+          from: "payload.src_ip"
+        - type: "domain"
+          from: "payload.sender_domain"
+  - decision:
+      when:
+        any:
+          - artifact.ip.rep == "malicious"
+          - payload.subject ~ "(?i)(urgent|invoice|overdue)"
+      then: escalate
+      else: notify
+  - actions:
+      escalate:
+        - action: "okta.disable_user"
+          params: { user: "{{payload.user}}" }
+        - action: "slack.notify"
+          params: { text: "User disabled due to phishing." }
+      notify:
+        - action: "email.notify"
+          params: { to: "{{payload.user}}", template: "phishing-advice" }
+post:
+  - action: "ticket.create"
+    params: { project: "SOC", summary: "Phishing triage {{id}}" }

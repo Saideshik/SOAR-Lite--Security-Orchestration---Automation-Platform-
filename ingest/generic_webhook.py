@@ -1,0 +1,16 @@
+from flask import Blueprint, request, jsonify
+from orchestrator.engine import process_alert
+
+bp = Blueprint("generic_ingest", __name__)
+
+@bp.post("/ingest/generic")
+def ingest_generic():
+    data = request.json or {}
+    alert = {
+        "source": "generic",
+        "severity": data.get("severity","medium"),
+        "rule_name": data.get("rule_name","generic_rule"),
+        "payload": data
+    }
+    alert_id = process_alert(alert)
+    return jsonify({"ok": True, "alert_id": alert_id})

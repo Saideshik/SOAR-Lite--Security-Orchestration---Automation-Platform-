@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Playbooks</h2>
+<table>
+  <tr><th>File</th><th>Name</th><th>ID</th><th>Triggers</th></tr>
+  {% for f, pb in data %}
+  <tr>
+    <td>{{f}}</td>
+    <td>{{pb.name}}</td>
+    <td>{{pb.id}}</td>
+    <td><pre>{{pb.triggers | tojson(indent=2)}}</pre></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

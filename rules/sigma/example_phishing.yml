@@ -1,0 +1,7 @@
+title: Suspicious Email Subject
+logsource:
+  product: email
+detection:
+  subject_contains:
+    subject: ["*urgent*", "*invoice*", "*overdue*"]
+  condition: subject_contains
